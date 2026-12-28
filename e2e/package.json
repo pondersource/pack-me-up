@@ -1,0 +1,8 @@
+{
+  "name": "pack-me-up-e2e",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "armadietto": "0.6.6"
+  }
+}

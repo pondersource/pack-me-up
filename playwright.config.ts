@@ -48,11 +48,31 @@ export const MUSER_PASSWORD = 'test1234'
 export const MUSER_POD_NAME = 'muser'
 export const CSS_PID_FILE = path.join(__dirname, '.e2e-css-pid')
 export const APP_URL = 'http://localhost:4173'
+// The same app with a stand-in for rs.js, see e2e/rs-stub/README.md.
+const STUB_APP_PORT = 8351
+const STUB_APP_DIR = 'node_modules/.cache/rs-stub-app'
+// A real remoteStorage server, for the test that uses the real rs.js.
+const STORAGE_SERVER_PORT = 8352
+export const STORAGE_SERVER_URL = `http://localhost:${STORAGE_SERVER_PORT}`
 
 // Use local pre-installed Chromium if present (dev environment);
 // in CI Playwright downloads its own browser when this is undefined.
 const localChromium = process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
 const executablePath = existsSync(localChromium) ? localChromium : undefined
+
+const launchOptions = {
+  executablePath,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+}
+/** A browser that only reaches this computer. */
+export const localOnlyLaunchOptions = {
+  ...launchOptions,
+  args: [
+    ...launchOptions.args,
+    '--no-proxy-server',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
+  ],
+}
 
 export default defineConfig({
   testDir: './e2e/tests',
@@ -67,21 +87,41 @@ export default defineConfig({
     baseURL: APP_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    launchOptions: {
-      executablePath,
-      args: ['--no-sandbox', '--disable-dev-shm-usage'],
-    },
+    launchOptions,
   },
   projects: [
     {
       name: 'chromium',
+      testIgnore: 'o-storage.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'rs-stub',
+      testMatch: 'o-storage.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://localhost:${STUB_APP_PORT}`,
+        serviceWorkers: 'block',
+        launchOptions: localOnlyLaunchOptions,
+      },
+    },
   ],
-  webServer: {
-    command: 'npm run preview',
-    url: APP_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: [
+    {
+      command: 'npm run preview',
+      url: APP_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: `npx vite build --outDir ${STUB_APP_DIR} && npx vite preview --outDir ${STUB_APP_DIR} --port ${STUB_APP_PORT} --strictPort`,
+      env: { RS_STUB: '1' },
+      url: `http://localhost:${STUB_APP_PORT}`,
+      timeout: 120_000,
+    },
+    {
+      command: `node e2e/rs-stub/storage-server.cjs ${STORAGE_SERVER_PORT}`,
+      url: `http://127.0.0.1:${STORAGE_SERVER_PORT}`,
+    },
+  ],
 })
