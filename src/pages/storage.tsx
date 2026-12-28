@@ -36,11 +36,13 @@ function StorageWidget() {
                 </p>
             )}
             {/* The widget would cover the whole page of a phone, menu included, and
-                cut off a long list of storages. Here it is a part of the page. */}
+                cut off a long list of storages. Here it is a part of the page.
+                Its export only knows data that is in rs.js, and this app keeps its
+                data in PouchDB, so that button is hidden. */}
             <div
                 ref={containerRef}
                 data-testid="storage-widget"
-                className="flex text-gray-900 [&_.rs-widget]:relative! [&_.rs-box-choose.rs-selected]:max-h-none!"
+                className="flex text-gray-900 [&_.rs-widget]:relative! [&_.rs-box-choose.rs-selected]:max-h-none! [&_.rs-export-guest]:hidden!"
             />
         </>
     )
