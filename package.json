@@ -58,7 +58,7 @@
     "react-router-dom": "^7.6.0",
     "react-select": "^5.10.1",
     "remotestorage-widget": "file:vendor/remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz",
-    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.13.tgz",
+    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.14.tgz",
     "tailwindcss": "^4.1.4",
     "use-debounce": "^10.0.5",
     "zod": "^4.1.12"
