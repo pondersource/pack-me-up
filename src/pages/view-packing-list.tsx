@@ -14,6 +14,7 @@ import { useToast } from '../components/ToastContext'
 import { reportError } from '../errorReporting'
 import { usePodSync } from '../hooks/usePodSync'
 import { useLocalFirstLoad } from '../hooks/useLocalFirstLoad'
+import { useStorageUpdates } from '../hooks/useStorageUpdates'
 import { useSyncCoordinator } from '../hooks/useSyncCoordinator'
 import { POD_CONTAINERS, getPrimaryPodUrl, saveRdfToPod, resolveOwnerDisplayName, deriveWebIdFromPodUrl, isRetryablePodUrlFailure } from '../services/solidPod'
 import { useOwnerDisplayName } from '../hooks/useOwnerDisplayName'
@@ -750,6 +751,9 @@ export function ViewPackingList() {
         onSaveSuccess: handleSaveSuccess,
         onSaveError: handleSaveError,
     });
+
+    // The same for somebody who connected another storage than a Pod.
+    useStorageUpdates(() => db.getPackingList(id!), handleSyncSuccess, packingList?.id === id && !foreignPodUrl)
 
     // Keep saveToPodRef in sync so useSyncCoordinator can push merge results back to pod
     useEffect(() => {

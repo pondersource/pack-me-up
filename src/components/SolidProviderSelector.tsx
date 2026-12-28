@@ -1,6 +1,7 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Modal } from './Modal';
 import { Input } from './Input';
+import { canUseStorage, useStorage } from '../services/storage';
 
 export interface SolidProvider {
   name: string;
@@ -84,6 +85,7 @@ export function SolidProviderSelector({ isOpen, onClose, onSelect }: SolidProvid
   const [query, setQuery] = useState('');
   const [connectingTo, setConnectingTo] = useState<SolidProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { connected: usesOtherStorage } = useStorage();
 
   const lastUsedIssuer = getLastUsedIssuer();
   const typedUrl = normalizeIssuerUrl(query);
@@ -251,6 +253,20 @@ export function SolidProviderSelector({ isOpen, onClose, onSelect }: SolidProvid
         <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
           No Pod? No problem — your data saves locally in your browser automatically.
         </p>
+        {canUseStorage() && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+            {usesOtherStorage ? (
+              'Signing in disconnects the storage you use now. Your lists stay in it and in this browser.'
+            ) : (
+              <>
+                Only want your own lists on all your devices?{' '}
+                <a href="#/storage" onClick={handleClose} className="font-semibold underline">
+                  Connect Dropbox, Nextcloud or another storage
+                </a>
+              </>
+            )}
+          </p>
+        )}
       </div>
     </Modal>
   );

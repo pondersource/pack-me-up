@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 import { useSyncCoordinator } from '../hooks/useSyncCoordinator'
 import { usePodSync } from '../hooks/usePodSync'
 import { useLocalFirstLoad } from '../hooks/useLocalFirstLoad'
+import { useStorageUpdates } from '../hooks/useStorageUpdates'
 import { mergeQuestionSets } from '../utils/mergeQuestionSets'
 import { POD_CONTAINERS } from '../services/solidPod'
 import { questionSetToDataset, datasetToQuestionSet } from '../services/rdfSerialization'
@@ -1544,6 +1545,9 @@ export function QuestionsPage() {
         onSyncSuccess: handleSyncSuccess,
         onSyncError: handleSyncError,
     })
+
+    // The same for somebody who connected another storage than a Pod.
+    useStorageUpdates(() => db.getQuestionSet(), handleSyncSuccess, hasStoredSetRef.current && !isForeign)
 
     // Keep saveToPodRef in sync so useSyncCoordinator can push merge results back to pod
     useEffect(() => { saveToPodRef.current = saveToPod }, [saveToPod])

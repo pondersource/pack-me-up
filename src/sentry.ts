@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/capacitor'
 import * as SentryReact from '@sentry/react'
 import type { ErrorEvent, Exception } from '@sentry/react'
 import { Capacitor } from '@capacitor/core'
+import { TELEMETRY_ENABLED } from './config/telemetry'
 
 // Sentry DSNs are public identifiers, safe to ship in client-side code.
 const SENTRY_DSN = 'https://a331ffe142776c6dd8d5fcecfb2a4a97@o4511757730578432.ingest.de.sentry.io/4511757737525328'
@@ -36,6 +37,7 @@ function isLocalWebServer() {
 // in progress. Set VITE_SENTRY_ENABLED=true to opt a local build back in (e.g. to
 // verify a Sentry change end to end, including against a preview build).
 function isSentryEnabled() {
+  if (!TELEMETRY_ENABLED) return false
   if (import.meta.env.VITE_SENTRY_ENABLED === 'true') return true
   if (import.meta.env.MODE === 'development' || import.meta.env.MODE === 'test') return false
   return !isLocalWebServer()

@@ -9,6 +9,7 @@ import { ErrorFallback } from './components/ErrorFallback.tsx'
 import { initSentry } from './sentry.ts'
 import { installOpenInvocationHandler } from './capability/openInvocation.ts'
 import { installDeepLinkHandler } from './services/deepLinks.ts'
+import { finishStorageLogin, isStoragePopup } from './services/storage.ts'
 
 initSentry()
 
@@ -28,10 +29,14 @@ if (Capacitor.isNativePlatform()) {
     document.documentElement.classList.add('native-app')
 }
 
-createRoot(document.getElementById('root')!).render(
+const render = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary fallback={ErrorFallback} showDialog>
       <App />
     </ErrorBoundary>
   </StrictMode>,
 )
+
+// Coming back from the login page of a storage, that login leaves the address
+// before the app reads it. On any other page load this does nothing.
+if (!isStoragePopup()) void finishStorageLogin().then(render)

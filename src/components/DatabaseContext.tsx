@@ -4,11 +4,13 @@ import { useSolidPod } from './SolidPodContext'
 import { getPrimaryPodUrl, syncAllDataFromPod } from '../services/solidPod'
 import { detectPodDataFormat, migrateJsonToRdf } from '../services/rdfMigration'
 import { rememberPodNamespace, rememberedPodNamespace } from '../services/rememberedSession'
+import { useStorageSync } from '../hooks/useStorageSync'
+import { disconnectStorage } from '../services/storage'
 import { ConfirmationDialog } from './ConfirmationDialog'
 
 interface DatabaseContextValue {
     db: PackingAppDatabase
-    /** Increments each time the background login sync completes, so components can re-fetch. */
+    /** Increments each time the background login sync, or a storage, brought data, so components can re-fetch. */
     loginSyncVersion: number
     /** True while the background login sync is in progress; components can show a loading state. */
     loginSyncInProgress: boolean
@@ -44,6 +46,14 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     // (which change the `session` reference without changing the actual identity)
     // do not trigger a second full syncAllDataFromPod call.
     const syncedNamespaceRef = useRef<string | null>(null)
+
+    // The other storages sync the data of this browser. A Pod has a database
+    // and a sync of its own, so signing in to one takes over from a storage:
+    // that keeps its copy, and so does the local database.
+    const storageSync = useStorageSync(db, namespace === LOCAL_NAMESPACE && !isLoggedIn && !isReconnecting)
+    useEffect(() => {
+        if (isLoggedIn) disconnectStorage().catch(err => console.error('Could not disconnect the storage:', err))
+    }, [isLoggedIn])
 
     useEffect(() => {
         // While session is still initialising, wait
@@ -199,7 +209,11 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
     // namespace changes (e.g. login / logout). This ensures every page re-fetches
     // its data from the correct database instead of showing stale state.
     return (
-        <DatabaseContext.Provider value={{ db, loginSyncVersion, loginSyncInProgress }}>
+        <DatabaseContext.Provider value={{
+            db,
+            loginSyncVersion: loginSyncVersion + storageSync.version,
+            loginSyncInProgress: loginSyncInProgress || storageSync.inProgress,
+        }}>
             <Fragment key={namespace}>
                 {children}
             </Fragment>

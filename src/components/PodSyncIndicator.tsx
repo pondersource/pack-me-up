@@ -1,4 +1,5 @@
 import { BriefcaseIcon } from '@heroicons/react/24/outline'
+import { useStorage } from '../services/storage'
 
 interface PodSyncIndicatorProps {
     /**
@@ -19,6 +20,7 @@ interface PodSyncIndicatorProps {
  * while it answers.
  */
 export function PodSyncIndicator({ subject }: PodSyncIndicatorProps) {
+    const { connected } = useStorage()
     return (
         <div
             data-testid="pod-sync-indicator"
@@ -27,7 +29,7 @@ export function PodSyncIndicator({ subject }: PodSyncIndicatorProps) {
             className="mb-4 flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-400"
         >
             <BriefcaseIcon aria-hidden="true" className="loading-suitcase h-4 w-4 shrink-0" />
-            Checking your Pod for changes{subject ? ` to ${subject}` : ''}...
+            Checking your {connected ? 'storage' : 'Pod'} for changes{subject ? ` to ${subject}` : ''}...
         </div>
     )
 }

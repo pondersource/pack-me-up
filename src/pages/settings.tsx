@@ -25,6 +25,19 @@ export const SettingsPage = () => {
                 </p>
                 <ThemeChoice />
             </section>
+
+            <section className="space-y-3">
+                <h2 className="text-xl font-bold text-primary-900 dark:text-primary-200">Storage</h2>
+                <p className="text-gray-700 dark:text-gray-300">
+                    <a
+                        href="#/storage"
+                        className="font-semibold text-primary-700 dark:text-primary-300 underline hover:text-primary-900 dark:hover:text-primary-200"
+                    >
+                        Choose where your lists sync
+                    </a>
+                    : a Solid Pod, or another storage you already have.
+                </p>
+            </section>
         </div>
     )
 }

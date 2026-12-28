@@ -30,7 +30,7 @@
  * provider cannot fetch a client document from a phone. `VITE_CLIENT_ID_URL`
  * still overrides it, which is how a preview build is tested natively.
  */
-export const HOSTED_CLIENT_ID_URL = 'https://packmeup.tim-gent.com/client-id.json'
+export const HOSTED_CLIENT_ID_URL = 'https://pack-me-up.pondersource.com/client-id.json'
 
 /**
  * The redirect URI the native shell sends. Capacitor serves the app over its

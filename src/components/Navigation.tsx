@@ -5,6 +5,7 @@ import { useDatabase } from './DatabaseContext'
 import { SolidProviderSelector } from './SolidProviderSelector'
 import { AccountMenu, ProfileBadge } from './AccountMenu'
 import { profileDisplayName, useSolidProfile } from '../hooks/useSolidProfile'
+import { useStorage } from '../services/storage'
 import type { SharedContext } from '../services/rdfSerialization'
 import { ViewingSwitcher } from './ViewingSwitcher'
 
@@ -48,6 +49,11 @@ export const Navigation = () => {
     // made a lost connection read as a logout (#342); the badge below says which
     // of the two it is, so nothing is hidden — it just isn't a sign-in prompt.
     const showsAsSignedIn = isLoggedIn || isReconnecting
+
+    // Somebody who syncs with another storage gets the way to that, not a
+    // sign-in button. Signing in to a Pod is on that page as well.
+    const { connected: usesOtherStorage, needsReconnect } = useStorage()
+    const storageNote = needsReconnect ? 'Connect it again' : 'Syncs your lists'
 
     const podMatch = /^\/pod\/([^/]+)/.exec(location.pathname)
     const currentForeignEncoded = podMatch?.[1] ?? null
@@ -146,6 +152,16 @@ export const Navigation = () => {
                                             : undefined}
                                     />
                                 </div>
+                            ) : usesOtherStorage ? (
+                                <div className="flex flex-col items-end">
+                                    <Link
+                                        to="/storage"
+                                        className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/90 text-primary-700 hover:bg-white hover:scale-105 transition-all duration-200 shadow-soft"
+                                    >
+                                        Storage
+                                    </Link>
+                                    <span className="text-xs text-white mt-1 font-medium">{storageNote}</span>
+                                </div>
                             ) : (
                                 <div className="flex flex-col items-end">
                                     <button
@@ -178,6 +194,13 @@ export const Navigation = () => {
                                     <span className="sr-only">Your profile, {displayName}</span>
                                     <ProfileBadge name={displayName} photoUrl={profile.photo} showName={false} />
                                 </button>
+                            ) : usesOtherStorage ? (
+                                <Link
+                                    to="/storage"
+                                    className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-white/90 text-primary-700 hover:bg-white transition-all duration-200 shadow-soft"
+                                >
+                                    Storage
+                                </Link>
                             ) : (
                                 <button
                                     onClick={handleSolidLogin}
@@ -303,6 +326,17 @@ export const Navigation = () => {
                                         Logout
                                     </button>
                                 </>
+                            ) : usesOtherStorage ? (
+                                <div>
+                                    <Link
+                                        to="/storage"
+                                        className="block px-3 py-3 rounded-xl text-base font-semibold bg-white/90 text-primary-700 hover:bg-white transition-all duration-200"
+                                        onClick={() => setIsOpen(false)}
+                                    >
+                                        Storage
+                                    </Link>
+                                    <p className="px-3 py-1 text-xs text-white font-medium">{storageNote}</p>
+                                </div>
                             ) : (
                                 <div>
                                     <button

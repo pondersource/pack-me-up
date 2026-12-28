@@ -564,6 +564,12 @@ export class PackingAppDatabase {
         }
     }
 
+    /** Calls back after every saved or removed document, until the returned function is called. */
+    public onChange(callback: () => void): () => void {
+        const feed = this.db.changes({ since: 'now', live: true }).on('change', callback)
+        return () => feed.cancel()
+    }
+
     public getInfo() {
         return this.db.info()
     }
