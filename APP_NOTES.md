@@ -77,4 +77,9 @@ Use Node.js 20 or later and `npm ci`.
 - `npm test`
 - `npm run lint`
 - `npm run build`
-- `npx playwright test` for the browser tests, after a build
+- `npx playwright test` for the browser tests, after `npm ci --prefix e2e` and a
+  build. `npx playwright test o-storage p-storage` runs only those of the
+  storage. `o-storage.spec.ts` replaces rs.js with
+  [e2e/rs-stub](e2e/rs-stub/README.md), in a build of its own that Playwright
+  makes; `p-storage-server.spec.ts` uses the real one with a local storage
+  server.

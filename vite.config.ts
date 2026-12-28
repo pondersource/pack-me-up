@@ -2,9 +2,16 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { fileURLToPath } from 'node:url'
+
+// Some browser tests replace rs.js, see e2e/rs-stub/README.md.
+const rsStub = fileURLToPath(new URL('./e2e/rs-stub/index.mjs', import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
+  resolve: {
+    alias: process.env.RS_STUB ? [{ find: /^remotestoragejs$/, replacement: rsStub }] : [],
+  },
   plugins: [
     react(),
     tailwindcss(),
