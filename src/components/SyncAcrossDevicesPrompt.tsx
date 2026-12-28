@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { DevicePhoneMobileIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useSolidPod } from './SolidPodContext'
 import { SolidProviderSelector } from './SolidProviderSelector'
+import { useStorage } from '../services/storage'
 
 /**
  * Dismissal lives in sessionStorage on purpose: a "not now" should hold for the
@@ -24,13 +25,14 @@ function wasDismissed(): boolean {
  */
 export function SyncAcrossDevicesPrompt() {
     const { isLoggedIn, isReconnecting, login } = useSolidPod()
+    const { connected: usesOtherStorage } = useStorage()
     const [isDismissed, setIsDismissed] = useState(wasDismissed)
     const [isProviderSelectorOpen, setIsProviderSelectorOpen] = useState(false)
 
     // `isReconnecting` is a signed-in user the app cannot reach the pod for
     // (#342). Asking them to sign in would be telling them their session is
     // gone when it is not — and signing in again is not the fix for no signal.
-    if (isLoggedIn || isReconnecting || isDismissed) return null
+    if (isLoggedIn || isReconnecting || usesOtherStorage || isDismissed) return null
 
     const handleDismiss = () => {
         try {

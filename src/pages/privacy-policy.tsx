@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
+import { TELEMETRY_ENABLED } from '../config/telemetry'
 
-const LAST_UPDATED = '30 July 2026'
+const LAST_UPDATED = '28 December 2026'
 
 export const PrivacyPolicyPage = () => {
     return (
@@ -39,6 +40,12 @@ export const PrivacyPolicyPage = () => {
                     your Pod provider.
                 </p>
                 <p className="text-gray-700 dark:text-gray-300">
+                    If you connect another storage instead, such as remoteStorage, Nextcloud, Dropbox,
+                    Google Drive or OneDrive, your data is also saved in a <code>pack-me-up</code> folder
+                    there. The app talks directly to that storage, and its provider's own privacy policy
+                    applies.
+                </p>
+                <p className="text-gray-700 dark:text-gray-300">
                     If you use the sharing feature, the packing lists or questions you choose to share are
                     made accessible to the specific people you share them with, via your Pod's access
                     controls.
@@ -60,7 +67,7 @@ export const PrivacyPolicyPage = () => {
                 </p>
             </section>
 
-            <section className="space-y-2">
+            {TELEMETRY_ENABLED && <section className="space-y-2">
                 <h2 className="text-xl font-bold text-primary-900 dark:text-primary-200">Analytics and error reporting</h2>
                 <p className="text-gray-700 dark:text-gray-300">
                     We use privacy-friendly, cookie-free analytics to understand overall app usage (such as
@@ -82,14 +89,14 @@ export const PrivacyPolicyPage = () => {
                     </Link>{' '}
                     page for how to have that deleted.
                 </p>
-            </section>
+            </section>}
 
             <section className="space-y-2">
                 <h2 className="text-xl font-bold text-primary-900 dark:text-primary-200">What we don't do</h2>
                 <p className="text-gray-700 dark:text-gray-300">
                     We do not sell your data, and we do not use your packing list contents for advertising.
                     We do not have accounts or passwords of our own — authentication, when used, is handled
-                    by your chosen Solid Pod provider.
+                    by your chosen Solid Pod or storage provider.
                 </p>
             </section>
 

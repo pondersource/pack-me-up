@@ -8,6 +8,7 @@ import {
     LOCAL_NAMESPACE,
     databaseNameForNamespace,
 } from './database'
+import { disconnectStorage } from './storage'
 import { POD_CONTAINERS, isAuthenticationError, handlePodError, resetPodSessionCaches } from './solidPod'
 
 /**
@@ -93,9 +94,12 @@ export async function localDatabaseNames(): Promise<string[]> {
  *
  * Note this does not touch the pod: for a logged-in user the pod copy syncs
  * straight back down on next login, so callers offering a full deletion must
- * delete the pod data too.
+ * delete the pod data too. A connected storage is disconnected, which removes
+ * its copy in this browser and leaves the storage itself as it is.
  */
 export async function deleteAllLocalData(): Promise<void> {
+    await disconnectStorage()
+
     // Read before clearing — the pod-URL cache is how the databases are found.
     const names = await localDatabaseNames()
 

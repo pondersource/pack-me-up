@@ -7,6 +7,8 @@ import { ConfirmationDialog } from '../components/ConfirmationDialog'
 import { getPrimaryPodUrl } from '../services/solidPod'
 import { deleteAllLocalData, deleteAllPodData } from '../services/dataDeletion'
 import { SignInHistory } from '../components/SignInHistory'
+import { useStorage } from '../services/storage'
+import { TELEMETRY_ENABLED } from '../config/telemetry'
 
 const SUPPORT_EMAIL = 'tim.packmeup@gmail.com'
 
@@ -39,6 +41,7 @@ const CONFIRMATIONS: Record<DeletionScope, { title: string, message: string }> =
 
 export function YourDataPage() {
     const { isLoggedIn, session } = useSolidPod()
+    const { connected: usesOtherStorage } = useStorage()
     const { showToast } = useToast()
     const handlePodError = usePodErrorHandler()
 
@@ -89,7 +92,7 @@ export function YourDataPage() {
                 <h1 className="text-3xl font-bold text-primary-900 dark:text-primary-200 mb-1">Your data</h1>
                 <p className="text-gray-700 dark:text-gray-300">
                     Pack Me Up keeps your packing lists on your own device, and — if you choose to sign
-                    in — in a Solid Pod that belongs to you. There are no Pack Me Up servers holding your
+                    in — in a Solid Pod that belongs to you, or in another storage that you connect. There are no Pack Me Up servers holding your
                     lists. This page is where you delete any of it.
                 </p>
             </div>
@@ -105,6 +108,12 @@ export function YourDataPage() {
                     <p className="text-gray-700 dark:text-gray-300 font-medium">
                         You're signed in, so anything also saved in your pod will sync back to this device
                         next time you sign in. To remove it for good, use "Delete everything" below.
+                    </p>
+                )}
+                {usesOtherStorage && (
+                    <p className="text-gray-700 dark:text-gray-300 font-medium">
+                        This also disconnects your storage. What is in the storage stays there, and comes
+                        back when you connect it again.
                     </p>
                 )}
                 <Button
@@ -160,6 +169,22 @@ export function YourDataPage() {
             </section>
 
             <section className="space-y-3">
+                <h2 className="text-xl font-bold text-primary-900 dark:text-primary-200">In another storage</h2>
+                <p className="text-gray-700 dark:text-gray-300">
+                    If you{' '}
+                    <a
+                        href="#/storage"
+                        className="font-semibold text-primary-700 dark:text-primary-300 underline hover:text-primary-900 dark:hover:text-primary-200"
+                    >
+                        connected another storage
+                    </a>
+                    , everything the app saved there is in one folder with the name of the app. First
+                    delete the data on your devices, or disconnect the storage there, and then delete that
+                    folder in the storage itself. A device that is still connected would put its lists back.
+                </p>
+            </section>
+
+            {TELEMETRY_ENABLED && <section className="space-y-3">
                 <h2 className="text-xl font-bold text-primary-900 dark:text-primary-200">Error reports and analytics</h2>
                 <p className="text-gray-700 dark:text-gray-300">
                     The only things that leave your device to us are crash reports and page-view counts,
@@ -183,7 +208,7 @@ export function YourDataPage() {
                     </a>
                     .
                 </p>
-            </section>
+            </section>}
 
             <SignInHistory />
 

@@ -116,6 +116,17 @@ describe('initSentry', () => {
         expect(init.mock.calls[0][0]).toMatchObject({ environment: 'production' })
     })
 
+    it('does not initialise Sentry in a build without telemetry, such as our own deployment', async () => {
+        vi.stubEnv('MODE', 'production')
+        vi.stubEnv('VITE_TELEMETRY', 'false')
+        vi.resetModules()
+        const { initSentry: initWithoutTelemetry } = await import('./sentry')
+
+        initWithoutTelemetry()
+
+        expect(init).not.toHaveBeenCalled()
+    })
+
     it('initialises Sentry in local dev when explicitly opted in', () => {
         vi.stubEnv('MODE', 'development')
         vi.stubEnv('VITE_SENTRY_ENABLED', 'true')

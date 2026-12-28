@@ -28,12 +28,14 @@ import { ForeignPodLayout } from './components/ForeignPodLayout'
 import { ForeignPackingListsPage } from './pages/foreign-packing-lists'
 import { SharingSettingsPage } from './pages/sharing-settings'
 import { AcceptInvitePage } from './pages/accept-invite'
+import { TELEMETRY_ENABLED } from './config/telemetry'
 import { useInviteRedemption } from './hooks/useInviteRedemption'
 import { InviteRedemptionContext } from './components/InviteRedemptionContext'
 import { QuestionsPage } from './pages/questions-page'
 import { PrivacyPolicyPage } from './pages/privacy-policy'
 import { YourDataPage } from './pages/your-data'
 import { SettingsPage } from './pages/settings'
+import { StoragePage } from './pages/storage'
 import { OpenResourcePage } from './pages/open-resource'
 import { AndroidTestPage } from './pages/android-test'
 
@@ -70,7 +72,7 @@ function App() {
             <HashRouter>
               <InviteRedemption>
               <PageBannerSlotProvider>
-              <Analytics />
+              {TELEMETRY_ENABLED && <Analytics />}
               {/* Column layout keeps the footer at the bottom of short pages rather
                   than floating it under the content. */}
               <div className="min-h-screen flex flex-col bg-gradient-to-br from-primary-50 via-white to-accent-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
@@ -101,6 +103,7 @@ function App() {
                     <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                     <Route path="/your-data" element={<YourDataPage />} />
                     <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/storage" element={<StoragePage />} />
                     {/* Stable home for the Play closed-test call — see
                         src/config/androidTest.ts for why nothing links straight to Play. */}
                     <Route path="/android-test" element={<AndroidTestPage />} />

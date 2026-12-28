@@ -5,6 +5,7 @@ import { useSolidPod } from '../components/SolidPodContext'
 import { useHasQuestions } from '../hooks/useHasQuestions'
 import { profileDisplayName, useSolidProfile } from '../hooks/useSolidProfile'
 import { SolidProviderSelector } from '../components/SolidProviderSelector'
+import { canUseStorage, useStorage } from '../services/storage'
 
 const CTA_CLASSES =
     'inline-block bg-gradient-primary-button text-white px-8 py-4 rounded-2xl text-lg font-bold motion-safe:hover:scale-105 transition-all duration-200 shadow-soft hover:shadow-glow-primary'
@@ -48,6 +49,7 @@ export const LandingPage = () => {
     const { isLoggedIn, isReconnecting, webId, session, login } = useSolidPod()
     const profile = useSolidProfile(webId, session)
     const [isProviderSelectorOpen, setIsProviderSelectorOpen] = useState(false)
+    const { connected: usesOtherStorage } = useStorage()
     const { hasQuestions, isLoading: isCheckingQuestions } = useHasQuestions()
     // Which CTA is right depends on data that arrives from the pod after the
     // page has painted, so until the check settles the page says neither. It
@@ -147,6 +149,17 @@ export const LandingPage = () => {
                                 Get a free Solid Pod
                             </button>
                             {' '}to sync across your devices and share lists with the people you travel with.
+                            {canUseStorage() && (
+                                <>
+                                    {' '}
+                                    <Link to="/storage" className="font-semibold text-primary-700 dark:text-primary-300 underline hover:text-primary-900 dark:hover:text-primary-200">
+                                        {usesOtherStorage ? 'Your storage' : 'Connect another storage'}
+                                    </Link>
+                                    {usesOtherStorage
+                                        ? ' syncs your own lists.'
+                                        : ', such as Dropbox or Nextcloud, to sync your own lists only.'}
+                                </>
+                            )}
                         </span>
                     )}
                 </div>
