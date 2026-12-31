@@ -7,7 +7,7 @@ is in [LICENSE](LICENSE). This fork adds these parts by others, which are in
 | Part | License |
 | --- | --- |
 | [remoteStorage.js](https://github.com/pondersource/remotestorage.js), `remotestoragejs-2.0.0-beta.10-pondersource.14.tgz` | MIT |
-| [remotestorage-widget](https://github.com/remotestorage/remotestorage-widget), `remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz` | MIT |
+| [remotestorage-widget](https://github.com/remotestorage/remotestorage-widget), `remotestorage-widget-1.8.2-pondersource.7.tgz` | MIT |
 
 Both are builds of Ponder Source with more storages than the original. The
 first has the license text of remoteStorage.js and lists the licenses of the
